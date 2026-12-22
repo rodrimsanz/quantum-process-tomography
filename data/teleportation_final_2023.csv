@@ -1,0 +1,7 @@
+# Quantum teleportation, trapped-ion quantum computer, JGU Mainz, 2023
+# Mean probability of the first outcome, solved from the matrix printed in the thesis
+# prepared state, measured in Z, measured in X, measured in Y
+0,0.99,0.470625,0.48125
+1,0.00125,0.505625,0.505
++i,0.4925,0.519375,0.989375
++,0.488125,0.98625,0.499375
