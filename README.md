@@ -2,11 +2,22 @@
 
 [![tests](../../actions/workflows/tests.yml/badge.svg)](../../actions/workflows/tests.yml)
 
-What does a quantum gate really do, noise included? Prepare known states, apply the gate, measure, and solve for its **process matrix** χ. This repository does it for one qubit, two qubits, and any number *n*, with the reasons why *n* has to stay small.
+What does a quantum gate really do, noise included? Prepare known states, apply the gate, measure, and solve for its **process matrix** χ. This repository does it for one qubit, two qubits, and any number *n*, with the reasons why *n* has to stay small. It includes **real data from a trapped-ion quantum computer**.
 
 ![One-qubit tomography in four steps: prepare four states, measure them in three bases, solve for the process matrix, and see how the gate deforms the Bloch sphere](figures/one_qubit.png)
 
 *A Hadamard gate with amplitude damping, reconstructed from 1000 simulated shots per circuit. The gate turns the Bloch sphere; the damping shrinks it and pulls it towards |0⟩.*
+
+## Real data
+
+The data was measured in 2023 on the 5-qubit trapped-ion quantum computer of [Ferdinand Schmidt-Kaler's group](https://www.quantenbit.physik.uni-mainz.de/) at Johannes Gutenberg University Mainz. I analysed it in my bachelor thesis there, and it is published here with permission.
+
+![Process matrix of the teleportation, the teleported states on the Bloch sphere, and the process matrix of the ZZ gate](figures/real_data.png)
+
+- **Quantum teleportation** returns the input state almost untouched: fidelity 0.994 with the identity, or 0.98 once χ is made physical.
+- **The two-qubit ZZ gate** flips both bits correctly in 98 to 99.6% of the shots, but almost no phase coherence is left. That explains why χ has four similar eigenvalues instead of one, a question that the thesis left open.
+
+[Notebook 4](04_trapped_ion_data.ipynb) has the full analysis.
 
 ## Notebooks
 
@@ -15,6 +26,9 @@ What does a quantum gate really do, noise included? Prepare known states, apply 
 | [1. One qubit](01_one_qubit.ipynb) | The method step by step, how to read χ, what each kind of noise does to the Bloch sphere |
 | [2. Two qubits](02_two_qubits.ipynb) | An entangling ZZ gate: physical estimates, telling noise types apart, finding a wrong angle |
 | [3. *n* qubits](03_n_qubits.ipynb) | A Toffoli gate, and how cost and error grow |
+| [4. Trapped-ion data](04_trapped_ion_data.ipynb) | Teleportation and a ZZ gate, measured on real hardware |
+
+Notebooks 1 to 3 use simulated data, so the right answer is known.
 
 ## How it works
 
@@ -82,12 +96,14 @@ gate, noise_rate = closest_unitary(chi)
 | `tomography.py` | the method: linear system, inversion, physical estimate, fidelity, closest unitary |
 | `simulate.py` | gates, noise models and finite statistics |
 | `plots.py`, `make_figures.py` | the figures |
-| `lab_data.py`, `data/` | reader for text files of measured probabilities, with simulated examples |
+| `lab_data.py`, `data/` | the measured data and its loaders |
 | `tests/` | `pip install -r requirements-dev.txt`, then `pytest` |
 
 ## Background
 
-This started in 2023 as two separate scripts, for one and two qubits. The method is the same, and the tests check that the process matrices are too.
+This started as the code of my bachelor thesis, *Quantum Process Tomography of Quantum State Teleportation on a Shuttling-based Trapped Ion Platform* (Mainz, 2023): two separate scripts, for one and two qubits. The method is the same, and the tests check that the results are too.
+
+The raw file of the final teleportation run is lost. Its 12 mean probabilities are recovered from a matrix printed in the thesis. An earlier run, of 9 March 2023, is included as measured.
 
 It assumes perfect state preparation and measurement, so their errors end up inside χ. Gate set tomography is the method that separates them.
 

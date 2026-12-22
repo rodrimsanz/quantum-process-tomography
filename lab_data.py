@@ -1,37 +1,45 @@
-"""Read and write the text files that the first version of this code worked with.
+"""Measured data from a trapped-ion quantum computer (JGU Mainz, 2023).
 
-Input states go in the order 0, 1, +i, + and bases in the order Z, X, Y.
-
-One qubit:  one row per repetition of the experiment. Each of the 12 circuits (basis
-            changes fastest) takes 4 columns, and the third one holds P(0).
-Two qubits: one row per circuit, 144 in total (input state changes fastest). Columns
-            3, 5, 7 and 9 hold P(00), P(01), P(10) and P(11).
-
-The other columns are ignored on reading and written as zeros.
+The .dat files are as written by the experiment; their headers name every column.
+All loaders return probabilities with the shape that `tomography.linear_inversion` takes.
 """
+
+from pathlib import Path
 
 import numpy as np
 
+DATA = Path(__file__).parent / "data"
 
-def load_one_qubit(path):
-    data = np.loadtxt(path, ndmin=2)
-    p0 = data[:, 2::4].mean(axis=0).reshape(4, 3)
+
+def load_zz_gate(path=DATA / "zz_gate_2023.dat"):
+    """Two-qubit gate: 144 circuits, 250 shots each.
+
+    One row per circuit, input state changing fastest. Columns 2, 4, 6 and 8 hold
+    P(00), P(01), P(10) and P(11), each followed by its error.
+    """
+    table = np.loadtxt(path)[:, [2, 4, 6, 8]]
+    return table.reshape(9, 16, 4).transpose(1, 0, 2)
+
+
+def load_teleportation(path=DATA / "teleportation_final_2023.csv"):
+    """Teleportation, final run: the 12 mean probabilities behind the thesis results.
+
+    The raw file is lost. These values are solved from the Bloch-sphere matrix printed
+    in the thesis, which is linear in them.
+    """
+    p0 = np.loadtxt(path, delimiter=",", usecols=(1, 2, 3))
     return np.stack([p0, 1 - p0], axis=-1)
 
 
-def load_two_qubits(path):
-    data = np.loadtxt(path)[:, [2, 4, 6, 8]]
-    return data.reshape(9, 16, 4).transpose(1, 0, 2)
+def load_teleportation_march(path=DATA / "teleportation_2023-03-09.dat", ion=2, exchange=True):
+    """Teleportation, run of 9 March 2023: 11 repetitions of 50 shots.
 
-
-def save_one_qubit(path, repetitions):
-    """`repetitions`: a list of arrays of shape (4, 3, 2)."""
-    data = np.zeros((len(repetitions), 48))
-    data[:, 2::4] = [r[..., 0].ravel() for r in repetitions]
-    np.savetxt(path, data, fmt="%.6g")
-
-
-def save_two_qubits(path, p):
-    data = np.zeros((144, 10))
-    data[:, [2, 4, 6, 8]] = p.transpose(1, 0, 2).reshape(144, 4)
-    np.savetxt(path, data, fmt="%.6g")
+    Each circuit records the three ions (input, ancilla, target). The file names the two
+    superposition states "R" and "+". Taken as |+i> and |+> they give an impossible
+    process (an eigenvalue of -0.39), so by default they are exchanged.
+    """
+    dark = np.loadtxt(path)[:, 2:].reshape(-1, 12, 3, 4)[:, :, ion, 0]
+    p0 = dark.mean(axis=0).reshape(4, 3)
+    if exchange:
+        p0 = p0[[0, 1, 3, 2]]
+    return np.stack([p0, 1 - p0], axis=-1)

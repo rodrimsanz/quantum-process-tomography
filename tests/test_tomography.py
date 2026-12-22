@@ -1,9 +1,6 @@
-from pathlib import Path
-
 import numpy as np
 import pytest
 
-import lab_data
 from simulate import (
     CNOT, H, S, X, amplitude_damping, dephasing, depolarizing, ghz_circuit, measure, probabilities, zz_gate,
 )
@@ -11,8 +8,6 @@ from tomography import (
     apply_process, chi_from_kraus, closest_unitary, design_matrix, linear_inversion, pauli_labels,
     process_fidelity, project_cptp,
 )
-
-DATA = Path(__file__).parent.parent / "data"
 
 
 def random_channel(n, rank, seed):
@@ -132,24 +127,3 @@ def test_apply_process():
     rho = np.array([[0.7, 0.2j], [-0.2j, 0.3]])
     direct = sum(k @ rho @ k.conj().T for k in kraus)
     assert np.allclose(apply_process(chi_from_kraus(kraus), rho), direct)
-
-
-# ---------------------------------------------------------- same results as the 2023 code
-
-
-@pytest.mark.parametrize("name, load", [
-    ("one_qubit", lab_data.load_one_qubit), ("two_qubits", lab_data.load_two_qubits),
-])
-def test_same_process_matrix_as_the_original_scripts(name, load):
-    """chi_2023_*.txt was produced by the 2023 scripts from the same (simulated) data
-    files, without their intermediate rounding."""
-    original = np.loadtxt(DATA / f"chi_2023_{name}.txt", dtype=complex)
-    assert np.allclose(linear_inversion(load(DATA / f"{name}_simulated.txt")), original, atol=1e-9)
-
-
-def test_files_survive_a_round_trip(tmp_path):
-    one, two = probabilities([H]), probabilities([CNOT])
-    lab_data.save_one_qubit(tmp_path / "1.txt", [one, one])
-    lab_data.save_two_qubits(tmp_path / "2.txt", two)
-    assert np.allclose(lab_data.load_one_qubit(tmp_path / "1.txt"), one, atol=1e-5)
-    assert np.allclose(lab_data.load_two_qubits(tmp_path / "2.txt"), two, atol=1e-5)

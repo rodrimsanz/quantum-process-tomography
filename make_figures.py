@@ -4,6 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 
+import lab_data
 import plots
 from simulate import H, amplitude_damping, depolarizing, measure, zz_gate
 from tomography import chi_from_kraus, linear_inversion, project_cptp
@@ -45,9 +46,24 @@ def scaling():
     fig.savefig(OUT / "scaling.png")
 
 
+def real_data():
+    teleportation = linear_inversion(lab_data.load_teleportation())
+    zz = project_cptp(linear_inversion(lab_data.load_zz_gate()))
+    fig = plt.figure(figsize=(15, 4.4))
+    boxes = [(0.0, 0.0, 0.3, 0.9), (0.34, 0.04, 0.24, 0.8), (0.64, 0.0, 0.3, 0.9)]
+    titles = ["Teleportation: close to the identity", "Teleported states", "ZZ gate: flips the bits, loses the phase"]
+    bars, sphere, two = (fig.add_axes(box, projection="3d") for box in boxes)
+    plots.chi_bars(teleportation, bars, colorbar=False, zmax=1)
+    plots.bloch_sphere(sphere, project_cptp(teleportation))
+    plots.chi_bars(zz, two, colorbar=False, cutoff=0.03)
+    for (x, _, width, _), title in zip(boxes, titles):
+        fig.text(x + width / 2, 0.94, title, ha="center", fontsize=13)
+    fig.savefig(OUT / "real_data.png")
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    for figure in (one_qubit, two_qubits, scaling):
+    for figure in (one_qubit, two_qubits, scaling, real_data):
         figure()
         plt.close("all")
         print("figures/" + figure.__name__ + ".png")
