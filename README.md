@@ -101,7 +101,7 @@ gate, noise_rate = closest_unitary(chi)
 
 ## Background
 
-This started as the code of my bachelor thesis, *Quantum Process Tomography of Quantum State Teleportation on a Shuttling-based Trapped Ion Platform* (Mainz, 2023): two separate scripts, for one and two qubits. The method is the same, and the tests check that the results are too.
+This started as the code of my bachelor thesis, *Quantum Process Tomography of Quantum State Teleportation on a Shuttling-based Trapped Ion Platform* (Rodrigo Martínez Sanz, Johannes Gutenberg University Mainz, 2023): two separate scripts, for one and two qubits. The method is the same, and the tests check that the results are too.
 
 The raw file of the final teleportation run is lost. Its 12 mean probabilities are recovered from a matrix printed in the thesis. An earlier run, of 9 March 2023, is included as measured.
 
